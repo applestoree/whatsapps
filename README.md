@@ -22,23 +22,56 @@ A mobile-first public WhatsApp Business Platform inbox built with React, Vite, T
 
 See [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) for the verified backend contract and incomplete areas.
 
-## Continuous integration
+## Continuous integration and GitHub Pages
 
-The GitHub Actions workflow at [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pushes and pull requests targeting `main`, and can also be started manually. It performs:
+The workflow at [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pushes and pull requests targeting `main`, and can also be started manually.
 
-1. Node.js setup
+The build job performs:
+
+1. Node.js 22.12.0 setup
 2. Dependency installation
 3. TypeScript typecheck
 4. Unit tests
 5. Vite production build
 
-This workflow is CI only. It does not deploy the application or configure GitHub Pages. Since this repository currently has no committed `package-lock.json`, the workflow uses `npm install`; commit a lockfile in a later dependency-management change before switching the workflow to `npm ci`.
+The deploy job depends on the build job and therefore runs only after typecheck, tests, and production build succeed. Pull requests never deploy. Deployment is limited to `main`.
+
+### Enable GitHub Pages deployment
+
+Before enabling deployment:
+
+1. Open repository **Settings → Pages**.
+2. Set **Build and deployment → Source** to **GitHub Actions**.
+3. Under **Settings → Secrets and variables → Actions → Variables**, add:
+   - `VITE_SUPABASE_URL`: Supabase project URL.
+   - `VITE_SUPABASE_ANON_KEY`: Supabase publishable/anon key.
+   - `VITE_WHATSAPP_MESSAGES_FUNCTION_URL`: URL of the existing `whatsapp-messages` Edge Function.
+4. Add repository variable `GITHUB_PAGES_ENABLED` with value `true` only after Pages source and all three frontend variables have been configured.
+
+The `GITHUB_PAGES_ENABLED` variable is a deliberate deployment gate. Until it is exactly `true`, CI still runs but the Pages artifact upload and deployment jobs are skipped. This prevents an initial push from attempting deployment before the repository settings are ready.
+
+The expected project Pages URL is:
+
+`https://applestoree.github.io/whatsapps/`
+
+The Vite configuration uses `base: "/whatsapps/"` for this project-site path.
+
+### Dependency lockfile
+
+The repository currently has no committed `package-lock.json`, so CI uses `npm install`. A lockfile must be generated and committed from a network-enabled environment before changing CI to `npm ci`. Do not fabricate or hand-author a lockfile.
+
+### Deployment behavior
+
+- Push to `main`: CI runs; deployment runs only when the deployment gate is enabled and CI succeeds.
+- Pull request to `main`: CI only; no deployment.
+- Manual workflow dispatch: deployment is possible only when run against `main` and the deployment gate is enabled.
+- A failed typecheck, test, or production build prevents deployment.
 
 ## Critical public-access warning
 
 This product intentionally has no login and uses a shared inbox. Anyone who can reach the application may be able to view customer conversations and invoke public messaging operations. This is a material privacy and abuse risk. Keeping service-role and Meta secrets server-side does not make the public product private or abuse-resistant.
 
-Do not deploy until the owner has reviewed and explicitly accepted these risks and independently verified public Edge Function behavior, rate limits, and operational controls.
+The owner must review and explicitly accept these risks and independently verify public Edge Function behavior, rate limits, and operational controls before enabling public deployment.
 
 ## Local development
 
