@@ -23,7 +23,9 @@ The webhook persists inbound messages, statuses and normalized interactive repli
 3. **Interactive presets CRUD:** no CRUD route exists for `whatsapp_interactive_presets`; direct browser table access is not used. Presets UI remains informational.
 4. **Status-event timeline:** status events exist and are in Realtime, but there is no read endpoint for event history. Only message status is displayed.
 5. **Media lifecycle:** outgoing payloads can reference Meta media IDs or HTTPS links, but upload/download UI has no reviewed proxy contract.
-6. **Pagination:** current UI loads the first 100 contacts and messages; pagination is not yet implemented.
+6. **Contact lifecycle:** create and list are available; editing and deletion are not yet exposed in the UI.
+7. **Pagination:** current UI loads the first 100 contacts and messages; pagination is not yet implemented.
+8. **Dependency lockfile:** package versions are pinned in package.json, but package-lock.json could not be generated because the execution environment could not resolve npm/GitHub hosts. Generate and commit it from a network-enabled environment before release.
 
 ## Security and configuration
 
