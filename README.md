@@ -10,6 +10,18 @@ A mobile-first public WhatsApp Business Platform inbox built with React, Vite, T
 - Mobile-first responsive layout
 - No login, as explicitly approved in PRD v1.0
 
+## Supabase frontend configuration
+
+The frontend uses hardcoded project configuration in `src/lib/supabase/client.ts`:
+
+- `supabaseUrl`: the Supabase project URL.
+- `supabasePublishedKey`: the project's Supabase publishable API key.
+- `messagesFunctionUrl`: derived from the project URL.
+
+The publishable key is intentionally public and is included in the browser bundle. It identifies the project; it is not an authorization boundary. Never put a Supabase secret key, legacy service-role key, Meta access token, or other server secret in frontend source code.
+
+The active `whatsapp-messages` Edge Function currently has JWT verification disabled and uses server-side service-role credentials without validating the incoming publishable key or requiring user authentication. Therefore, hardcoding a publishable key does not secure this public endpoint. Anyone who can reach it may be able to read or modify WhatsApp data and send messages. This remains a critical, separately accepted public-access risk; no Supabase backend changes are part of this frontend configuration update.
+
 ## Current implementation
 
 - Conversation and contact list
@@ -42,13 +54,11 @@ Before enabling deployment:
 
 1. Open repository **Settings → Pages**.
 2. Set **Build and deployment → Source** to **GitHub Actions**.
-3. Under **Settings → Secrets and variables → Actions → Variables**, add:
-   - `VITE_SUPABASE_URL`: Supabase project URL.
-   - `VITE_SUPABASE_ANON_KEY`: Supabase publishable/anon key.
-   - `VITE_WHATSAPP_MESSAGES_FUNCTION_URL`: URL of the existing `whatsapp-messages` Edge Function.
-4. Add repository variable `GITHUB_PAGES_ENABLED` with value `true` only after Pages source and all three frontend variables have been configured.
+3. Under **Settings → Secrets and variables → Actions → Variables**, add repository variable `GITHUB_PAGES_ENABLED` with value `true`.
 
-The `GITHUB_PAGES_ENABLED` variable is a deliberate deployment gate. Until it is exactly `true`, CI still runs but the Pages artifact upload and deployment jobs are skipped. This prevents an initial push from attempting deployment before the repository settings are ready.
+No Supabase URL or publishable-key GitHub Variables are required because these values are hardcoded in the frontend source.
+
+The `GITHUB_PAGES_ENABLED` variable is a deliberate deployment gate. Until it is exactly `true`, CI still runs but the Pages artifact upload and deployment jobs are skipped.
 
 The expected project Pages URL is:
 
@@ -76,10 +86,10 @@ The owner must review and explicitly accept these risks and independently verify
 ## Local development
 
 1. Use Node.js 20.19+ or 22.12+.
-2. Copy `.env.example` to `.env.local`.
-3. Set the Supabase project URL and publishable/anon key.
-4. Run `npm install`.
-5. Run `npm run dev`.
+2. Run `npm install`.
+3. Run `npm run dev`.
+
+No `.env.local` file is required for Supabase project configuration.
 
 Commands: `npm run build`, `npm run typecheck`, `npm test`.
 
