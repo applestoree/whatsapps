@@ -1,7 +1,23 @@
 import { createClient } from "@supabase/supabase-js";
-const url = import.meta.env.VITE_SUPABASE_URL as string|undefined;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string|undefined;
-export const isSupabaseConfigured = Boolean(url && key);
-export const supabasePublicKey = key ?? "";
-export const supabase = isSupabaseConfigured ? createClient(url!,key!,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},realtime:{params:{eventsPerSecond:5}}}) : null;
-export const messagesFunctionUrl = import.meta.env.VITE_WHATSAPP_MESSAGES_FUNCTION_URL || (url ? url+"/functions/v1/whatsapp-messages" : "");
+
+export const supabaseUrl = "https://kvqukqlyzhokwmkyntad.supabase.co";
+export const supabasePublishedKey = "sb_publishable_814_KiLbAIS9at8ni-fnlg_SdSlrdfd";
+
+export const isSupabaseConfigured = true;
+export const supabasePublicKey = supabasePublishedKey;
+
+export const supabase = createClient(supabaseUrl, supabasePublishedKey, {
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
+  },
+  realtime: {
+    params: {
+      eventsPerSecond: 5,
+    },
+  },
+});
+
+export const messagesFunctionUrl =
+  supabaseUrl + "/functions/v1/whatsapp-messages";
