@@ -48,35 +48,13 @@ The build job performs:
 
 The deploy job depends on the build job and therefore runs only after typecheck, tests, and production build succeed. Pull requests never deploy. Deployment is limited to `main`.
 
-### Enable GitHub Pages deployment
+### GitHub Pages deployment
 
-Before enabling deployment:
+GitHub Actions automatically runs the CI pipeline on pushes to `main`. When typecheck, tests, and production build all pass, the workflow deploys the `dist` directory to GitHub Pages. Pull requests run CI only and do not deploy.
 
-1. Open repository **Settings → Pages**.
-2. Set **Build and deployment → Source** to **GitHub Actions**.
-3. Under **Settings → Secrets and variables → Actions → Variables**, add repository variable `GITHUB_PAGES_ENABLED` with value `true`.
+In the repository, set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
 
-No Supabase URL or publishable-key GitHub Variables are required because these values are hardcoded in the frontend source.
-
-The `GITHUB_PAGES_ENABLED` variable is a deliberate deployment gate. Until it is exactly `true`, CI still runs but the Pages artifact upload and deployment jobs are skipped.
-
-The expected project Pages URL is:
-
-`https://applestoree.github.io/whatsapps/`
-
-The Vite configuration uses `base: "/whatsapps/"` for this project-site path.
-
-### Dependency lockfile
-
-The repository currently has no committed `package-lock.json`, so CI uses `npm install`. A lockfile must be generated and committed from a network-enabled environment before changing CI to `npm ci`. Do not fabricate or hand-author a lockfile.
-
-### Deployment behavior
-
-- Push to `main`: CI runs; deployment runs only when the deployment gate is enabled and CI succeeds.
-- Pull request to `main`: CI only; no deployment.
-- Manual workflow dispatch: deployment is possible only when run against `main` and the deployment gate is enabled.
-- A failed typecheck, test, or production build prevents deployment.
-
+No deployment variable is required. Supabase URL and publishable key are hardcoded in the frontend source.
 ## Critical public-access warning
 
 This product intentionally has no login and uses a shared inbox. Anyone who can reach the application may be able to view customer conversations and invoke public messaging operations. This is a material privacy and abuse risk. Keeping service-role and Meta secrets server-side does not make the public product private or abuse-resistant.
