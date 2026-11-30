@@ -2,33 +2,42 @@
 
 A mobile-first public WhatsApp Business Platform inbox built with React, Vite, TypeScript, and the existing Supabase backend.
 
-## Project status
+## Stack
 
-Initial implementation scaffold is being built against **PRD WhatsApp v1.0**.
+- React 19 + Vite 7 + TypeScript
+- Supabase JS client and existing Supabase Edge Functions
+- Meta WhatsApp Cloud API through the existing `whatsapp-messages` Edge Function
+- Mobile-first responsive layout
+- No login, as explicitly approved in PRD v1.0
 
-- Frontend: React + Vite + TypeScript
-- Backend: existing Supabase Edge Functions and database
-- Messaging: Meta WhatsApp Cloud API through the existing `whatsapp-messages` Edge Function
-- Realtime: only `whatsapp_contact`, `whatsapp_messages`, and `whatsapp_message_status_events`
-- Authentication: none (public access, as explicitly required)
-- Supabase project: read-only from this implementation; no schema, policy, function, secret, storage, or publication changes are permitted.
+## Current implementation
 
-## Important public-access warning
+- Conversation and contact list
+- Contact creation through the existing Edge Function
+- Message timeline and text sending
+- Realtime subscriptions to exactly three approved tables
+- Connection/settings status view
+- Interactive preset gap surfaced in the UI
+- Validation unit tests
 
-This product intentionally has no login and exposes a shared inbox. Anyone who can reach the application may be able to view customer conversations and invoke public messaging operations. This is a material privacy and abuse risk. The frontend does not contain service-role credentials or Meta access tokens, but that does not make the public product private or abuse-resistant.
+See [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) for the verified backend contract and incomplete areas.
 
-Do not deploy this application until the owner has reviewed and explicitly accepted these risks and verified the public Edge Function behavior and operational limits.
+## Critical public-access warning
+
+This product intentionally has no login and uses a shared inbox. Anyone who can reach the application may be able to view customer conversations and invoke public messaging operations. This is a material privacy and abuse risk. Keeping service-role and Meta secrets server-side does not make the public product private or abuse-resistant.
+
+Do not deploy until the owner has reviewed and explicitly accepted these risks and independently verified public Edge Function behavior, rate limits, and operational controls.
 
 ## Local development
 
-1. Install Node.js 20.19+ or 22.12+.
+1. Use Node.js 20.19+ or 22.12+.
 2. Copy `.env.example` to `.env.local`.
 3. Set the Supabase project URL and publishable/anon key.
 4. Run `npm install`.
 5. Run `npm run dev`.
 
-See [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) for the integration contract and known backend gaps.
+Commands: `npm run build`, `npm run typecheck`, `npm test`.
 
-## Scope boundaries
+## Supabase change boundary
 
-This repository does not provision or mutate Supabase. No migrations are included. Existing backend gaps are documented rather than silently changing the active project.
+The active Supabase project is read-only for this work. No schema, migration, RLS, grants, Edge Function, secret, Storage, or Realtime publication changes were made or are authorized.
