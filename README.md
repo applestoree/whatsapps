@@ -22,6 +22,18 @@ A mobile-first public WhatsApp Business Platform inbox built with React, Vite, T
 
 See [docs/IMPLEMENTATION.md](docs/IMPLEMENTATION.md) for the verified backend contract and incomplete areas.
 
+## Continuous integration
+
+The GitHub Actions workflow at [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pushes and pull requests targeting `main`, and can also be started manually. It performs:
+
+1. Node.js setup
+2. Dependency installation
+3. TypeScript typecheck
+4. Unit tests
+5. Vite production build
+
+This workflow is CI only. It does not deploy the application or configure GitHub Pages. Since this repository currently has no committed `package-lock.json`, the workflow uses `npm install`; commit a lockfile in a later dependency-management change before switching the workflow to `npm ci`.
+
 ## Critical public-access warning
 
 This product intentionally has no login and uses a shared inbox. Anyone who can reach the application may be able to view customer conversations and invoke public messaging operations. This is a material privacy and abuse risk. Keeping service-role and Meta secrets server-side does not make the public product private or abuse-resistant.
