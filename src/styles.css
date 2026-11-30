@@ -3,3 +3,16 @@
 @media(max-width:720px){.app-shell{height:100%;width:100%}.sidebar{width:100%;border:0;padding-bottom:62px}.workspace{display:none}.workspace.workspace-visible{display:flex;position:absolute;inset:0;z-index:2}.sidebar.sidebar-hidden{display:none}.brandbar{height:64px;padding:0 16px}.primary-nav{display:none}.mobile-nav{position:absolute;z-index:5;bottom:0;left:0;right:0;height:62px;padding-bottom:env(safe-area-inset-bottom);background:white;border-top:1px solid #e9efeb;display:grid;grid-template-columns:repeat(4,1fr)}.mobile-nav button{border:0;background:transparent;color:#89968e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px}.mobile-nav button svg{width:19px;height:19px}.mobile-nav button.active{color:#087c4d}.chat-header{height:64px;padding:0 12px}.mobile-back{display:grid}.message-list{padding:18px 12px}.bubble{max-width:86%}.composer{margin:9px 10px 4px}.composer-note{padding-bottom:8px}.settings-page{padding:24px 16px 78px}.toast-error{bottom:72px}}
 
 .composer select{border:1px solid #e5ece7;border-radius:7px;background:#f8fbf9;color:#526158;padding:8px 5px;font-size:11px;max-width:105px}.composer textarea{flex:1;min-width:0;resize:vertical;border:0;outline:0;font:11px ui-monospace,monospace;line-height:1.4;max-height:100px;padding:5px}.composer textarea:focus{outline:1px solid #b6dfc6;border-radius:5px}
+
+
+.load-older-button{align-self:center;border:1px solid #dce9e0;background:#fff;color:#287b50;border-radius:999px;padding:7px 13px;font-size:11px;font-weight:600}
+.load-older-button:disabled{opacity:.55;cursor:wait}
+.interactive-reply{display:flex;flex-direction:column;gap:5px;min-width:160px}
+.interactive-reply-type{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#188253;font-weight:700}
+.interactive-reply strong{font-size:13px}
+.interactive-reply-id{font-size:10px;color:#718078}
+.interactive-reply p{margin:2px 0 0;font-size:12px}
+.interactive-response{max-width:100%;max-height:180px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:#ffffffa8;border-radius:7px;padding:8px;font-size:10px;line-height:1.45;margin:4px 0 0}
+.message-status{display:inline-flex;align-items:center;gap:3px;text-transform:capitalize;font-size:9px;color:#7d8d83}
+.message-status.status-failed{color:#b34b36}
+.message-status.status-read,.message-status.status-delivered{color:#087c4d}
