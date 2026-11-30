@@ -1,0 +1,3 @@
+import { messagesFunctionUrl } from "../lib/supabase/client";
+export class ApiError extends Error { constructor(message:string,readonly status:number){super(message);this.name="ApiError"} }
+export async function apiRequest<T>(path:string,init?:RequestInit):Promise<T>{if(!messagesFunctionUrl)throw new Error("Supabase Edge Function URL belum dikonfigurasi.");const response=await fetch(messagesFunctionUrl+path,{...init,headers:{"Content-Type":"application/json",...init?.headers}});const payload=await response.json().catch(()=>({})) as T&{error?:string};if(!response.ok)throw new ApiError(payload.error||"Request gagal ("+response.status+").",response.status);return payload;}
