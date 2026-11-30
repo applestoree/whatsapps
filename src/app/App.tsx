@@ -1,4 +1,4 @@
-import {useMemo,useState} from "react";
+import {useMemo,useState,type FormEvent} from "react";
 import {MessageCircle,Users,SlidersHorizontal,Settings,Search,Plus,ArrowLeft,Send,RefreshCw,AlertTriangle,CheckCheck,Clock3,Paperclip,MoreHorizontal} from "lucide-react";
 import {useInbox} from "../hooks/useInbox";
 import {whatsappApi} from "../services/whatsapp";
@@ -15,7 +15,7 @@ export function App(){
  const conversation=useMemo(()=>messages.filter(m=>m.contact_id===selectedId).sort((a,b)=>Date.parse(a.message_timestamp??a.created_at)-Date.parse(b.message_timestamp??b.created_at)),[messages,selectedId]);
  const visible=contacts.filter(c=>(name(c)+" "+c.wa_id).toLowerCase().includes(search.toLowerCase())).sort((a,b)=>Date.parse(lastMessageByContact.get(b.id)?.message_timestamp??b.updated_at)-Date.parse(lastMessageByContact.get(a.id)?.message_timestamp??a.updated_at));
  async function sendText(){if(!selected||!compose.trim()||sending)return;setSending(true);setNotice(null);try{await whatsappApi.send(selected.wa_id,"text",{body:compose.trim(),preview_url:false},crypto.randomUUID());setCompose("");await refresh()}catch(e){setNotice(e instanceof Error?e.message:"Pesan gagal dikirim.")}finally{setSending(false)}}
- async function addContact(e:React.FormEvent){e.preventDefault();if(!/^\\d{6,20}$/.test(phone.trim())){setNotice("Nomor WhatsApp harus 6–20 digit.");return}setCreating(true);try{const r=await whatsappApi.upsertContact(phone.trim(),contactName.trim()||undefined);setSelectedId(r.data.id);setPhone("");setContactName("");setPage("chats");await refresh()}catch(e){setNotice(e instanceof Error?e.message:"Kontak gagal dibuat.")}finally{setCreating(false)}}
+ async function addContact(e:FormEvent){e.preventDefault();if(!/^\\d{6,20}$/.test(phone.trim())){setNotice("Nomor WhatsApp harus 6–20 digit.");return}setCreating(true);try{const r=await whatsappApi.upsertContact(phone.trim(),contactName.trim()||undefined);setSelectedId(r.data.id);setPhone("");setContactName("");setPage("chats");await refresh()}catch(e){setNotice(e instanceof Error?e.message:"Kontak gagal dibuat.")}finally{setCreating(false)}}
  const nav=(p:Page)=>{setPage(p);setSelectedId(null);setNotice(null)};
  return <main className="app-shell">
  <aside className={`sidebar ${selectedId&&page==="chats"?"sidebar-hidden":""}`}>
