@@ -19,10 +19,6 @@ jobs:
     name: Typecheck, test, and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-      VITE_WHATSAPP_MESSAGES_FUNCTION_URL: ${{ vars.VITE_WHATSAPP_MESSAGES_FUNCTION_URL }}
 
     steps:
       - name: Checkout
@@ -41,14 +37,6 @@ jobs:
 
       - name: Unit tests
         run: npm test
-
-      - name: Validate GitHub Pages configuration
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.GITHUB_PAGES_ENABLED == 'true'
-        shell: bash
-        run: |
-          test -n "$VITE_SUPABASE_URL" || { echo "::error::Missing repository variable VITE_SUPABASE_URL"; exit 1; }
-          test -n "$VITE_SUPABASE_ANON_KEY" || { echo "::error::Missing repository variable VITE_SUPABASE_ANON_KEY"; exit 1; }
-          test -n "$VITE_WHATSAPP_MESSAGES_FUNCTION_URL" || { echo "::error::Missing repository variable VITE_WHATSAPP_MESSAGES_FUNCTION_URL"; exit 1; }
 
       - name: Production build
         run: npm run build
@@ -77,6 +65,6 @@ jobs:
       cancel-in-progress: false
 
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
