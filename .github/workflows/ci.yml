@@ -1,4 +1,4 @@
-name: CI
+name: CI and GitHub Pages
 
 on:
   push:
@@ -19,6 +19,10 @@ jobs:
     name: Typecheck, test, and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+      VITE_WHATSAPP_MESSAGES_FUNCTION_URL: ${{ vars.VITE_WHATSAPP_MESSAGES_FUNCTION_URL }}
 
     steps:
       - name: Checkout
@@ -38,5 +42,41 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      - name: Validate GitHub Pages configuration
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.GITHUB_PAGES_ENABLED == 'true'
+        shell: bash
+        run: |
+          test -n "$VITE_SUPABASE_URL" || { echo "::error::Missing repository variable VITE_SUPABASE_URL"; exit 1; }
+          test -n "$VITE_SUPABASE_ANON_KEY" || { echo "::error::Missing repository variable VITE_SUPABASE_ANON_KEY"; exit 1; }
+          test -n "$VITE_WHATSAPP_MESSAGES_FUNCTION_URL" || { echo "::error::Missing repository variable VITE_WHATSAPP_MESSAGES_FUNCTION_URL"; exit 1; }
+
       - name: Production build
         run: npm run build
+
+      - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.GITHUB_PAGES_ENABLED == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+          retention-days: 1
+
+  deploy:
+    name: Deploy GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.GITHUB_PAGES_ENABLED == 'true'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
