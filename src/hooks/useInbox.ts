@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../lib/supabase/client";
 import { whatsappApi } from "../services/whatsapp";
 import type { Contact, Message } from "../types/database";
@@ -24,7 +24,8 @@ export function useInbox(selectedContactId: string | null) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [messages, setMessages] = useState<Message[]>([]);
   const [conversation, setConversation] = useState<Message[]>([]);
-  const [conversationOffset, setConversationOffset] = useState(0);
+  const conversationOffset = useRef(0);
+  const conversationLoadingRef = useRef(false);
   const [hasMoreConversation, setHasMoreConversation] = useState(false);
   const [conversationLoading, setConversationLoading] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -32,9 +33,10 @@ export function useInbox(selectedContactId: string | null) {
 
   const loadConversation = useCallback(
     async (contactId: string, mode: ConversationMode = "reset") => {
-      if (mode === "append" && conversationLoading) return;
+      if (mode === "append" && conversationLoadingRef.current) return;
 
-      const offset = mode === "append" ? conversationOffset : 0;
+      const offset = mode === "append" ? conversationOffset.current : 0;
+      conversationLoadingRef.current = true;
       setConversationLoading(true);
 
       try {
@@ -47,14 +49,15 @@ export function useInbox(selectedContactId: string | null) {
 
         if (mode === "append") {
           setConversation((current) => mergeMessages(chronological, current));
-          setConversationOffset(offset + chronological.length);
+          conversationOffset.current = offset + chronological.length;
         } else if (mode === "reset") {
           setConversation(chronological);
-          setConversationOffset(chronological.length);
+          conversationOffset.current = chronological.length;
         } else {
           setConversation((current) => mergeMessages(current, chronological));
-          setConversationOffset((current) =>
-            Math.max(current, chronological.length),
+          conversationOffset.current = Math.max(
+            conversationOffset.current,
+            chronological.length,
           );
         }
 
@@ -68,10 +71,11 @@ export function useInbox(selectedContactId: string | null) {
             : "Gagal memuat riwayat percakapan.",
         );
       } finally {
+        conversationLoadingRef.current = false;
         setConversationLoading(false);
       }
     },
-    [conversationLoading, conversationOffset],
+    [],
   );
 
   const refresh = useCallback(async () => {
@@ -112,12 +116,9 @@ export function useInbox(selectedContactId: string | null) {
 
   useEffect(() => {
     setConversation([]);
-    setConversationOffset(0);
+    conversationOffset.current = 0;
     setHasMoreConversation(false);
-    if (selectedContactId) {
-      void loadConversation(selectedContactId, "reset");
-    }
-  }, [selectedContactId, loadConversation]);
+  }, [selectedContactId]);
 
   useEffect(() => {
     void refresh();
@@ -156,15 +157,14 @@ export function useInbox(selectedContactId: string | null) {
   }, [refresh]);
 
   const loadOlder = useCallback(() => {
-    if (selectedContactId && hasMoreConversation && !conversationLoading) {
+    if (
+      selectedContactId &&
+      hasMoreConversation &&
+      !conversationLoadingRef.current
+    ) {
       void loadConversation(selectedContactId, "append");
     }
-  }, [
-    hasMoreConversation,
-    conversationLoading,
-    loadConversation,
-    selectedContactId,
-  ]);
+  }, [hasMoreConversation, loadConversation, selectedContactId]);
 
   const lastMessageByContact = useMemo(() => {
     const latest = new Map<string, Message>();
